@@ -4,11 +4,18 @@
  * Primary database: MySQL (milk_management_db)
  */
 
-define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
-define('DB_PORT', getenv('DB_PORT') ?: '3306');
-define('DB_NAME', getenv('DB_NAME') ?: 'milk_management_db');
-define('DB_USER', getenv('DB_USER') ?: 'root');
-define('DB_PASS', getenv('DB_PASS') !== false ? getenv('DB_PASS') : '');
+$dbUrl = getenv('DATABASE_URL') ?: getenv('MYSQL_URL') ?: getenv('MYSQL_PRIVATE_URL') ?: '';
+$dbUrlParts = $dbUrl ? (parse_url($dbUrl) ?: []) : [];
+$dbUrlPath = isset($dbUrlParts['path']) ? ltrim((string)$dbUrlParts['path'], '/') : '';
+
+define('DB_HOST', getenv('DB_HOST') ?: getenv('MYSQLHOST') ?: getenv('MYSQL_HOST') ?: ($dbUrlParts['host'] ?? 'localhost'));
+define('DB_PORT', getenv('DB_PORT') ?: getenv('MYSQLPORT') ?: getenv('MYSQL_PORT') ?: (isset($dbUrlParts['port']) ? (string)$dbUrlParts['port'] : '3306'));
+define('DB_NAME', getenv('DB_NAME') ?: getenv('MYSQLDATABASE') ?: getenv('MYSQL_DATABASE') ?: ($dbUrlPath !== '' ? $dbUrlPath : 'milk_management_db'));
+define('DB_USER', getenv('DB_USER') ?: getenv('MYSQLUSER') ?: getenv('MYSQL_USER') ?: (isset($dbUrlParts['user']) ? urldecode((string)$dbUrlParts['user']) : 'root'));
+$dbPassEnv = getenv('DB_PASS');
+$mysqlPassEnv = getenv('MYSQLPASSWORD');
+if ($mysqlPassEnv === false) $mysqlPassEnv = getenv('MYSQL_PASSWORD');
+define('DB_PASS', $dbPassEnv !== false ? $dbPassEnv : ($mysqlPassEnv !== false ? $mysqlPassEnv : (isset($dbUrlParts['pass']) ? urldecode((string)$dbUrlParts['pass']) : '')));
 define('DB_CHARSET', 'utf8mb4');
 
 date_default_timezone_set('Africa/Nairobi');
