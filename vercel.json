@@ -1,22 +1,20 @@
 {
-  "version": 2,
-  "builds": [
-    { "src": "index.php", "use": "vercel-php@0.7.4" },
-    { "src": "login.php", "use": "vercel-php@0.7.4" },
-    { "src": "logout.php", "use": "vercel-php@0.7.4" },
-    { "src": "dashboard.php", "use": "vercel-php@0.7.4" },
-    { "src": "farmers/*.php", "use": "vercel-php@0.7.4" },
-    { "src": "collections/*.php", "use": "vercel-php@0.7.4" },
-    { "src": "quality/*.php", "use": "vercel-php@0.7.4" },
-    { "src": "payments/*.php", "use": "vercel-php@0.7.4" },
-    { "src": "reports/*.php", "use": "vercel-php@0.7.4" },
-    { "src": "users/*.php", "use": "vercel-php@0.7.4" },
-    { "src": "settings/*.php", "use": "vercel-php@0.7.4" },
-    { "src": "assets/**", "use": "@vercel/static" }
-  ],
+  "functions": {
+    "index.php": { "runtime": "vercel-php@0.7.4" },
+    "login.php": { "runtime": "vercel-php@0.7.4" },
+    "logout.php": { "runtime": "vercel-php@0.7.4" },
+    "dashboard.php": { "runtime": "vercel-php@0.7.4" },
+    "farmers/*.php": { "runtime": "vercel-php@0.7.4" },
+    "collections/*.php": { "runtime": "vercel-php@0.7.4" },
+    "quality/*.php": { "runtime": "vercel-php@0.7.4" },
+    "payments/*.php": { "runtime": "vercel-php@0.7.4" },
+    "reports/*.php": { "runtime": "vercel-php@0.7.4" },
+    "users/*.php": { "runtime": "vercel-php@0.7.4" },
+    "settings/*.php": { "runtime": "vercel-php@0.7.4" }
+  },
   "routes": [
-    { "src": "/", "dest": "/index.php" },
-    { "src": "/assets/(.*)", "dest": "/assets/$1" },
-    { "src": "/(.*)", "dest": "/$1" }
+    { "handle": "filesystem" },
+    { "src": "/(.*\\.php)", "dest": "/$1" },
+    { "src": "/(.*)", "dest": "/index.php" }
   ]
 }
