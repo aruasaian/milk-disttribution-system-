@@ -84,19 +84,23 @@ milk_management/
 
 > This project is PHP + MySQL. Vercel can run the PHP pages using the `vercel-php` runtime (`vercel.json` is included), but **you must provide a hosted MySQL database** (Vercel does not provide MySQL).
 
-1. Create a hosted MySQL database (e.g. PlanetScale/MySQL, Railway MySQL, Aiven, or your VPS MySQL). Import `database/milk_management_db.sql`.
+**Important (Hobby plan limit):** Vercel Hobby allows max 12 Serverless Functions per deployment. This project uses a single router function (`api/index.php`) so the whole app deploys as 1 function.
+
+1. Create a hosted MySQL database (e.g. Railway MySQL, Aiven, PlanetScale/MySQL-compatible, or your VPS MySQL). Import `database/milk_management_db.sql`.
 2. Push this project to GitHub.
 3. In Vercel, **Import** the GitHub repo.
 4. Add Environment Variables in Vercel Project Settings:
    - `DB_HOST` = your MySQL host
+   - `DB_PORT` = your MySQL port (usually `3306`)
    - `DB_NAME` = `milk_management_db` (or your DB name)
    - `DB_USER` = your MySQL user
    - `DB_PASS` = your MySQL password
-5. Deploy.
+5. Deploy the latest `main` commit.
 
 Notes / limits on Vercel:
+- `vercel-php` is a community runtime (not official Vercel PHP support), but it works for this project structure.
 - PHP sessions are stored in `/tmp` (ephemeral) — fine for demo, not ideal for production.
-- Logo file upload to local `assets/images/uploads/` is not persistent on serverless (the app will show a warning on Vercel). Use an external image/URL if needed.
+- Logo file upload to local `assets/images/uploads/` is not persistent on serverless (the app will show a warning on Vercel).
 - The database must be reachable from Vercel (public/allowed host & SSL settings depend on your DB provider).
 
 ## Run with Docker (recommended alternative)
