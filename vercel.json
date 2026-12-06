@@ -1,9 +1,11 @@
 {
   "functions": {
-    "api/index.php": { "runtime": "vercel-php@0.9.0" }
+    "api/index.php": {
+      "runtime": "vercel-php@0.9.0",
+      "includeFiles": "{*.php,assets/**,config/**,includes/**,farmers/**,collections/**,quality/**,payments/**,reports/**,users/**,settings/**}"
+    }
   },
   "routes": [
-    { "handle": "filesystem" },
     { "src": "/(.*)", "dest": "/api/index.php" }
   ]
 }

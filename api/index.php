@@ -65,15 +65,32 @@ if ($target === false || !is_file($target) || strpos($target, $allowedRoot) !== 
 
 $ext = strtolower(pathinfo($target, PATHINFO_EXTENSION));
 if ($ext !== 'php') {
-    // Static files should normally be served by Vercel filesystem routing.
-    $mime = 'application/octet-stream';
-    if (function_exists('mime_content_type')) {
+    // Static assets fallback (CSS/JS/images) when routed through this function.
+    $mimeMap = [
+        'css' => 'text/css; charset=UTF-8',
+        'js' => 'application/javascript; charset=UTF-8',
+        'png' => 'image/png',
+        'jpg' => 'image/jpeg',
+        'jpeg' => 'image/jpeg',
+        'gif' => 'image/gif',
+        'webp' => 'image/webp',
+        'svg' => 'image/svg+xml',
+        'ico' => 'image/x-icon',
+        'woff' => 'font/woff',
+        'woff2' => 'font/woff2',
+        'ttf' => 'font/ttf',
+        'map' => 'application/json; charset=UTF-8',
+        'txt' => 'text/plain; charset=UTF-8',
+    ];
+    $mime = $mimeMap[$ext] ?? 'application/octet-stream';
+    if ($mime === 'application/octet-stream' && function_exists('mime_content_type')) {
         $detected = @mime_content_type($target);
         if (is_string($detected) && $detected !== '') {
             $mime = $detected;
         }
     }
     header('Content-Type: ' . $mime);
+    header('Content-Length: ' . (string)filesize($target));
     readfile($target);
     exit;
 }
