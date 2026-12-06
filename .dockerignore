@@ -1,0 +1,9 @@
+.git
+.gitignore
+docker-compose.yml
+Dockerfile
+.dockerignore
+README.md
+*.md
+assets/images/uploads/*
+!assets/images/uploads/.gitkeep

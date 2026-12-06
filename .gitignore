@@ -1,0 +1,33 @@
+# OS / editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-workspace
+*.sublime-project
+
+# Logs / temp
+*.log
+*.tmp
+*.cache
+/tmp/
+
+# Environment / local secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies (if added later)
+vendor/
+node_modules/
+
+# User-uploaded files (keep the folder, ignore uploaded content)
+assets/images/uploads/*
+!assets/images/uploads/.gitkeep
+
+# Local/runtime files
+*.pid
+*.bak

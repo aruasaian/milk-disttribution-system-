@@ -1,0 +1,37 @@
+services:
+  web:
+    build: .
+    container_name: milk_management_web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html/milk_management
+    environment:
+      DB_HOST: db
+      DB_NAME: milk_management_db
+      DB_USER: milk_user
+      DB_PASS: milk_pass
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    container_name: milk_management_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: milk_management_db
+      MYSQL_USER: milk_user
+      MYSQL_PASSWORD: milk_pass
+      MYSQL_ROOT_PASSWORD: rootpass
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/milk_management_db.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpass"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  db_data:

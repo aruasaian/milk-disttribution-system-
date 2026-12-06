@@ -1,0 +1,65 @@
+<?php
+/**
+ * Database configuration for Milk Collection Management System
+ * Primary database: MySQL (milk_management_db)
+ */
+
+define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
+define('DB_NAME', getenv('DB_NAME') ?: 'milk_management_db');
+define('DB_USER', getenv('DB_USER') ?: 'root');
+define('DB_PASS', getenv('DB_PASS') !== false ? getenv('DB_PASS') : '');
+define('DB_CHARSET', 'utf8mb4');
+
+date_default_timezone_set('Africa/Nairobi');
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$options = [
+    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    PDO::ATTR_EMULATE_PREPARES   => false,
+];
+
+try {
+    $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=' . DB_CHARSET;
+    $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
+} catch (PDOException $e) {
+    error_log('Database connection failed: ' . $e->getMessage());
+    http_response_code(500);
+    die('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Database Error</title>
+    <style>body{font-family:Arial,sans-serif;background:#F4F7F4;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;}
+    .box{background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.08);max-width:520px;text-align:center;border-top:5px solid #176B3A;}
+    h2{color:#176B3A;margin-top:0;}p{color:#333;line-height:1.6;}code{background:#E5F3E9;padding:2px 6px;border-radius:4px;}</style></head>
+    <body><div class="box"><h2>Database Connection Failed</h2>
+    <p>Could not connect to <code>' . htmlspecialchars(DB_NAME) . '</code>. Please ensure MySQL is running in XAMPP and the database has been imported.</p>
+    <p style="font-size:13px;color:#666;">See <code>database/milk_management_db.sql</code> for the import file.</p></div></body></html>');
+}
+
+/**
+ * Helper: fetch a single system setting
+ */
+function get_setting(PDO $pdo, string $key, $default = '') {
+    static $cache = [];
+    if (array_key_exists($key, $cache)) {
+        return $cache[$key];
+    }
+    $stmt = $pdo->prepare('SELECT setting_value FROM system_settings WHERE setting_key = ? LIMIT 1');
+    $stmt->execute([$key]);
+    $row = $stmt->fetch();
+    $cache[$key] = $row ? $row['setting_value'] : $default;
+    return $cache[$key];
+}
+
+/**
+ * Helper: fetch all settings as associative array
+ */
+function get_all_settings(PDO $pdo): array {
+    $stmt = $pdo->query('SELECT setting_key, setting_value FROM system_settings');
+    $settings = [];
+    foreach ($stmt->fetchAll() as $row) {
+        $settings[$row['setting_key']] = $row['setting_value'];
+    }
+    return $settings;
+}
