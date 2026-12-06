@@ -12,6 +12,17 @@ define('DB_CHARSET', 'utf8mb4');
 
 date_default_timezone_set('Africa/Nairobi');
 
+// Vercel/serverless: use /tmp for PHP sessions (ephemeral)
+if (getenv('VERCEL') || getenv('LAMBDA_TASK_ROOT')) {
+    $sessPath = '/tmp/php_sessions';
+    if (!is_dir($sessPath)) {
+        @mkdir($sessPath, 0777, true);
+    }
+    if (is_dir($sessPath) && is_writable($sessPath)) {
+        session_save_path($sessPath);
+    }
+}
+
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -33,8 +44,8 @@ try {
     .box{background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.08);max-width:520px;text-align:center;border-top:5px solid #176B3A;}
     h2{color:#176B3A;margin-top:0;}p{color:#333;line-height:1.6;}code{background:#E5F3E9;padding:2px 6px;border-radius:4px;}</style></head>
     <body><div class="box"><h2>Database Connection Failed</h2>
-    <p>Could not connect to <code>' . htmlspecialchars(DB_NAME) . '</code>. Please ensure MySQL is running in XAMPP and the database has been imported.</p>
-    <p style="font-size:13px;color:#666;">See <code>database/milk_management_db.sql</code> for the import file.</p></div></body></html>');
+    <p>Could not connect to <code>' . htmlspecialchars(DB_NAME) . '</code>.</p>
+    <p style="font-size:13px;color:#666;">Check your database settings. For XAMPP, start MySQL and import <code>database/milk_management_db.sql</code>. For Vercel/Docker, set <code>DB_HOST</code>, <code>DB_NAME</code>, <code>DB_USER</code>, <code>DB_PASS</code> environment variables to a hosted MySQL database.</p></div></body></html>');
 }
 
 /**

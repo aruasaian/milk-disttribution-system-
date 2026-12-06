@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "index.php", "use": "vercel-php@0.7.4" },
+    { "src": "login.php", "use": "vercel-php@0.7.4" },
+    { "src": "logout.php", "use": "vercel-php@0.7.4" },
+    { "src": "dashboard.php", "use": "vercel-php@0.7.4" },
+    { "src": "farmers/*.php", "use": "vercel-php@0.7.4" },
+    { "src": "collections/*.php", "use": "vercel-php@0.7.4" },
+    { "src": "quality/*.php", "use": "vercel-php@0.7.4" },
+    { "src": "payments/*.php", "use": "vercel-php@0.7.4" },
+    { "src": "reports/*.php", "use": "vercel-php@0.7.4" },
+    { "src": "users/*.php", "use": "vercel-php@0.7.4" },
+    { "src": "settings/*.php", "use": "vercel-php@0.7.4" },
+    { "src": "assets/**", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/", "dest": "/index.php" },
+    { "src": "/assets/(.*)", "dest": "/assets/$1" },
+    { "src": "/(.*)", "dest": "/$1" }
+  ]
+}

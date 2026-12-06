@@ -80,6 +80,25 @@ milk_management/
     └── milk_management_db.sql
 ```
 
+## Run on Vercel (serverless PHP)
+
+> This project is PHP + MySQL. Vercel can run the PHP pages using the `vercel-php` runtime (`vercel.json` is included), but **you must provide a hosted MySQL database** (Vercel does not provide MySQL).
+
+1. Create a hosted MySQL database (e.g. PlanetScale/MySQL, Railway MySQL, Aiven, or your VPS MySQL). Import `database/milk_management_db.sql`.
+2. Push this project to GitHub.
+3. In Vercel, **Import** the GitHub repo.
+4. Add Environment Variables in Vercel Project Settings:
+   - `DB_HOST` = your MySQL host
+   - `DB_NAME` = `milk_management_db` (or your DB name)
+   - `DB_USER` = your MySQL user
+   - `DB_PASS` = your MySQL password
+5. Deploy.
+
+Notes / limits on Vercel:
+- PHP sessions are stored in `/tmp` (ephemeral) — fine for demo, not ideal for production.
+- Logo file upload to local `assets/images/uploads/` is not persistent on serverless (the app will show a warning on Vercel). Use an external image/URL if needed.
+- The database must be reachable from Vercel (public/allowed host & SSL settings depend on your DB provider).
+
 ## Run with Docker (recommended alternative)
 
 > Works on Windows (Docker Desktop), Linux, or a VPS (e.g. Contabo). The MySQL database is imported automatically on first start.

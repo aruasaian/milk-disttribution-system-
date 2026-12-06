@@ -64,10 +64,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         if (!is_dir($dir)) { @mkdir($dir, 0777, true); }
                         $filename = 'logo_' . time() . '.' . $ext;
                         $dest = $dir . '/' . $filename;
-                        if (move_uploaded_file($file['tmp_name'], $dest)) {
+                        $canWrite = is_dir($dir) && is_writable($dir) && !getenv('VERCEL');
+                        if ($canWrite && move_uploaded_file($file['tmp_name'], $dest)) {
                             $logoPath = 'assets/images/uploads/' . $filename;
+                        } elseif (getenv('VERCEL')) {
+                            $errors[] = 'Logo upload is not supported on Vercel (serverless filesystem is read-only). Use a hosted image URL/storage or run on XAMPP/VPS/Docker.';
                         } else {
-                            $errors[] = 'Failed to upload logo file.';
+                            $errors[] = 'Failed to upload logo file. Check folder permissions for assets/images/uploads.';
                         }
                     }
                 } elseif ($file['error'] !== UPLOAD_ERR_NO_FILE) {

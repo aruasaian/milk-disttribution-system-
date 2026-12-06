@@ -31,3 +31,6 @@ assets/images/uploads/*
 # Local/runtime files
 *.pid
 *.bak
+
+# Vercel
+.vercel
