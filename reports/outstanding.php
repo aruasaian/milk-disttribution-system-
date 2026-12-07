@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $pageTitle = 'Outstanding Payments Report';
 $activePage = 'reports';
 require_once __DIR__ . '/../includes/auth.php';

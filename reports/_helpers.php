@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 function report_period_label(string $from, string $to): string {
     if ($from && $to) return format_date($from) . ' to ' . format_date($to);
     if ($from) return 'From ' . format_date($from);

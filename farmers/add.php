@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $pageTitle = 'Register Farmer';
 $activePage = 'farmers';
 require_once __DIR__ . '/../includes/auth.php';

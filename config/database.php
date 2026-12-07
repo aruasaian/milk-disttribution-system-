@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Database configuration for Milk Collection Management System
  * Supports MySQL (XAMPP default) and PostgreSQL/Supabase (env vars)

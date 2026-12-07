@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $pageTitle = 'User Activity Log';
 $activePage = 'users';
 require_once __DIR__ . '/../includes/auth.php';

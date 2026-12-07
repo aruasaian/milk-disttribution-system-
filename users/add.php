@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $pageTitle = 'Add User';
 $activePage = 'users';
 require_once __DIR__ . '/../includes/auth.php';

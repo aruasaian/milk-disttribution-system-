@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $pageTitle = 'Payment History';
 $activePage = 'payments';
 require_once __DIR__ . '/../includes/auth.php';

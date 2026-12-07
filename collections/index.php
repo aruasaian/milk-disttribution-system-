@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $pageTitle = 'Milk Collections';
 $activePage = 'collections';
 require_once __DIR__ . '/../includes/auth.php';
