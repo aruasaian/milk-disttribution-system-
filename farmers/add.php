@@ -44,8 +44,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($errors)) {
-        $stmt = $pdo->prepare('INSERT INTO farmers (farmer_code, full_name, national_id, phone, gender, location, village, date_registered, status, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id');
-        $stmt->execute([
+        $sql = 'INSERT INTO farmers (farmer_code, full_name, national_id, phone, gender, location, village, date_registered, status, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+        $params = [
             $values['farmer_code'],
             $values['full_name'],
             $values['national_id'] !== '' ? $values['national_id'] : null,
@@ -56,8 +56,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $values['date_registered'],
             $values['status'],
             current_user()['id'],
-        ]);
-        $newId = (int)$stmt->fetchColumn();
+        ];
+        if (function_exists('db_is_pgsql') && db_is_pgsql()) {
+            $stmt = $pdo->prepare($sql . ' RETURNING id');
+            $stmt->execute($params);
+            $newId = (int)$stmt->fetchColumn();
+        } else {
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute($params);
+            $newId = (int)$pdo->lastInsertId();
+        }
         log_activity($pdo, current_user()['id'], 'Created farmer', 'Farmers', 'Created farmer #' . $newId . ' (' . $values['farmer_code'] . ')');
         set_flash('success', 'Farmer registered successfully.');
         redirect($base . '/farmers/index.php');
@@ -146,4 +154,7 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
+
+
+
 

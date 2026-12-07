@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['role'] = $user['role'];
             $_SESSION['email'] = $user['email'];
 
-            $upd = $pdo->prepare('UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE id = ?');
+            $upd = $pdo->prepare('UPDATE users SET last_login = ' . sql_now() . ' WHERE id = ?');
             $upd->execute([$user['id']]);
 
             log_activity($pdo, (int)$user['id'], 'Login', 'Authentication', 'User logged in successfully.');
@@ -146,4 +146,5 @@ $flash = get_flash();
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
+
 

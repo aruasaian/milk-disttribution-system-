@@ -15,7 +15,7 @@ $status = trim($_GET['status'] ?? '');
 $where = [];
 $params = [];
 if ($q !== '') {
-    $where[] = "(farmer_code ILIKE ? OR full_name ILIKE ? OR phone ILIKE ? OR national_id ILIKE ? OR village ILIKE ?)";
+    $where[] = "(LOWER(farmer_code) LIKE LOWER(?) OR LOWER(full_name) LIKE LOWER(?) OR LOWER(phone) LIKE LOWER(?) OR LOWER(national_id) LIKE LOWER(?) OR LOWER(village) LIKE LOWER(?))";
     $like = '%' . $q . '%';
     array_push($params, $like, $like, $like, $like, $like);
 }
@@ -132,4 +132,5 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
+
 

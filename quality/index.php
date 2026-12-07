@@ -17,7 +17,7 @@ $date_to = trim($_GET['date_to'] ?? '');
 $where = [];
 $params = [];
 if ($q !== '') {
-    $where[] = "(f.full_name ILIKE ? OR f.farmer_code ILIKE ?)";
+    $where[] = "(LOWER(f.full_name) LIKE LOWER(?) OR LOWER(f.farmer_code) LIKE LOWER(?))";
     $like = '%' . $q . '%';
     $params[] = $like; $params[] = $like;
 }
@@ -148,4 +148,5 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
+
 

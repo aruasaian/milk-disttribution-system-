@@ -14,7 +14,7 @@ $date_to = trim($_GET['date_to'] ?? '');
 
 $where = [];
 $params = [];
-if ($q !== '') { $where[] = "(al.action ILIKE ? OR al.details ILIKE ? OR u.full_name ILIKE ? OR u.username ILIKE ?)"; $like = '%' . $q . '%'; array_push($params, $like, $like, $like, $like); }
+if ($q !== '') { $where[] = "(LOWER(al.action) LIKE LOWER(?) OR LOWER(al.details) LIKE LOWER(?) OR LOWER(u.full_name) LIKE LOWER(?) OR LOWER(u.username) LIKE LOWER(?))"; $like = '%' . $q . '%'; array_push($params, $like, $like, $like, $like); }
 if ($user_id > 0) { $where[] = "al.user_id = ?"; $params[] = $user_id; }
 if ($module !== '') { $where[] = "al.module = ?"; $params[] = $module; }
 if ($date_from !== '') { $where[] = "DATE(al.created_at) >= ?"; $params[] = $date_from; }
@@ -127,4 +127,5 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
+
 

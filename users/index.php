@@ -12,7 +12,7 @@ $status = trim($_GET['status'] ?? '');
 
 $where = [];
 $params = [];
-if ($q !== '') { $where[] = "(username ILIKE ? OR email ILIKE ? OR full_name ILIKE ?)"; $like = '%' . $q . '%'; array_push($params, $like, $like, $like); }
+if ($q !== '') { $where[] = "(LOWER(username) LIKE LOWER(?) OR LOWER(email) LIKE LOWER(?) OR LOWER(full_name) LIKE LOWER(?))"; $like = '%' . $q . '%'; array_push($params, $like, $like, $like); }
 if (in_array($role, ['admin','collector','accountant'], true)) { $where[] = "role = ?"; $params[] = $role; }
 if (in_array($status, ['active','inactive'], true)) { $where[] = "status = ?"; $params[] = $status; }
 
@@ -122,4 +122,5 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
+
 

@@ -95,9 +95,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($outstandingAfter <= 0.009) $status = 'paid';
         elseif (($alreadyPaid + $amountPaid) > 0) $status = 'partial';
 
-        $stmt = $pdo->prepare("INSERT INTO payments (farmer_id, total_milk_litres, amount_payable, amount_paid, outstanding_balance, payment_date, payment_method, transaction_reference, payment_status, notes, recorded_by)
-                               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id");
-        $stmt->execute([
+        $sql = "INSERT INTO payments (farmer_id, total_milk_litres, amount_payable, amount_paid, outstanding_balance, payment_date, payment_method, transaction_reference, payment_status, notes, recorded_by)
+                               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        $params = [
             $farmerId,
             $summary['litres'],
             $payable,
@@ -109,8 +109,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $status,
             $values['notes'] !== '' ? $values['notes'] : null,
             current_user()['id'],
-        ]);
-        $pid = (int)$stmt->fetchColumn();
+        ];
+        if (function_exists('db_is_pgsql') && db_is_pgsql()) {
+            $stmt = $pdo->prepare($sql . ' RETURNING id');
+            $stmt->execute($params);
+            $pid = (int)$stmt->fetchColumn();
+        } else {
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute($params);
+            $pid = (int)$pdo->lastInsertId();
+        }
         log_activity($pdo, current_user()['id'], 'Recorded payment', 'Payments', 'Payment #' . $pid . ' for farmer #' . $farmerId . ' amount ' . number_format($amountPaid, 2));
         set_flash('success', 'Payment recorded successfully.');
         redirect($base . '/payments/index.php?farmer_id=' . $farmerId);
@@ -250,4 +258,6 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
+
+
 

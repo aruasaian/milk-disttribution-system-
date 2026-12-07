@@ -12,13 +12,13 @@ $monthEnd = date('Y-m-t');
 
 // Stats
 $totalFarmers = (int)$pdo->query("SELECT COUNT(*) FROM farmers WHERE status = 'active'")->fetchColumn();
-$totalMilkToday = (float)$pdo->query("SELECT COALESCE(SUM(quantity_litres),0) FROM milk_collections WHERE collection_date = CURRENT_DATE AND quality_status = 'accepted'")->fetchColumn();
+$totalMilkToday = (float)$pdo->query("SELECT COALESCE(SUM(quantity_litres),0) FROM milk_collections WHERE collection_date = " . sql_today() . " AND quality_status = 'accepted'")->fetchColumn();
 $totalMilkMonth = (float)$pdo->query("SELECT COALESCE(SUM(quantity_litres),0) FROM milk_collections WHERE collection_date BETWEEN '$monthStart' AND '$monthEnd' AND quality_status = 'accepted'")->fetchColumn();
 $totalPaymentsMade = (float)$pdo->query("SELECT COALESCE(SUM(amount_paid),0) FROM payments")->fetchColumn();
 $totalPayable = (float)$pdo->query("SELECT COALESCE(SUM(total_amount),0) FROM milk_collections WHERE quality_status = 'accepted'")->fetchColumn();
 $outstandingPayments = max(0, $totalPayable - $totalPaymentsMade);
 $activeUsers = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE status = 'active'")->fetchColumn();
-$todayCollectionsCount = (int)$pdo->query("SELECT COUNT(*) FROM milk_collections WHERE collection_date = CURRENT_DATE")->fetchColumn();
+$todayCollectionsCount = (int)$pdo->query("SELECT COUNT(*) FROM milk_collections WHERE collection_date = " . sql_today())->fetchColumn();
 
 // Recent collections
 $recentCollections = $pdo->query("
@@ -404,4 +404,5 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 
 <?php include __DIR__ . '/includes/footer.php'; ?>
+
 

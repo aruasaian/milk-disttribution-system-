@@ -80,24 +80,26 @@ milk_management/
     └── milk_management_db.sql
 ```
 
-## Run on Vercel + Supabase (PostgreSQL)
+## Run on Vercel + Supabase (PostgreSQL) (deployable setup)
 
-> This project is PHP + PostgreSQL. Vercel can run the PHP pages using the `vercel-php` runtime (`vercel.json` is included), but **you must provide a hosted PostgreSQL database** (Supabase recommended).
+> This project is PHP and supports **PostgreSQL/Supabase on Vercel** and **MySQL on local XAMPP**. Vercel can run the PHP pages using the `vercel-php` community runtime (`vercel.json` is included), but **you must provide a hosted PostgreSQL database** (Supabase recommended).
 
 **Important (Hobby plan limit):** Vercel Hobby allows max 12 Serverless Functions per deployment. This project uses a single router function (`api/index.php`) so the whole app deploys as 1 function.
 
 1. Create a Supabase project (PostgreSQL).
-2. In Supabase SQL Editor, run/import `database/milk_management_db.sql`.
+2. In Supabase SQL Editor, run/import `database/milk_management_db_postgres.sql` (or `database/milk_management_db.sql`, same PostgreSQL schema).
 3. Push this project to GitHub and import it in Vercel.
 4. In Vercel Project Settings -> Environment Variables, set:
+   - `DB_DRIVER` = `pgsql`
    - `DB_HOST` = Supabase DB host (e.g. `db.<project-ref>.supabase.co` or pooler host)
    - `DB_PORT` = `5432` (or `6543` if using Supabase pooler)
    - `DB_NAME` = `postgres` (or your DB name)
    - `DB_USER` = your Supabase DB user
    - `DB_PASS` = your Supabase DB password
    - `DB_SSLMODE` = `require`
-   (Alternatively set `DATABASE_URL`.)
+   (Alternatively set `DATABASE_URL` / `SUPABASE_DB_URL`.)
 5. Redeploy the latest `main` commit.
+6. Open the deployed URL and login with `admin` / `Admin@123`.
 
 Notes / limits on Vercel:
 - `vercel-php` is a community runtime (not official Vercel PHP support), but it works for this project structure.

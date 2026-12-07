@@ -42,8 +42,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($errors)) {
         $hash = password_hash($password, PASSWORD_DEFAULT);
-        $stmt = $pdo->prepare('INSERT INTO users (username, email, password_hash, full_name, role, phone, status) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id');
-        $stmt->execute([
+        $sql = 'INSERT INTO users (username, email, password_hash, full_name, role, phone, status) VALUES (?, ?, ?, ?, ?, ?, ?)';
+        $params = [
             $values['username'],
             $values['email'],
             $hash,
@@ -51,8 +51,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $values['role'],
             $values['phone'] !== '' ? $values['phone'] : null,
             $values['status'],
-        ]);
-        $newId = (int)$stmt->fetchColumn();
+        ];
+        if (function_exists('db_is_pgsql') && db_is_pgsql()) {
+            $stmt = $pdo->prepare($sql . ' RETURNING id');
+            $stmt->execute($params);
+            $newId = (int)$stmt->fetchColumn();
+        } else {
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute($params);
+            $newId = (int)$pdo->lastInsertId();
+        }
         log_activity($pdo, current_user()['id'], 'Created user', 'Users', 'Created user #' . $newId . ' (' . $values['username'] . ', ' . $values['role'] . ')');
         set_flash('success', 'User created successfully.');
         redirect($base . '/users/index.php');
@@ -129,4 +137,6 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
+
+
 

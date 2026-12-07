@@ -17,7 +17,7 @@ $sql = "SELECT f.id, f.farmer_code, f.full_name, f.phone, f.village,
     LEFT JOIN milk_collections mc ON mc.farmer_id = f.id
     WHERE f.status = 'active'";
 $params = [];
-if ($q !== '') { $sql .= " AND (f.full_name ILIKE ? OR f.farmer_code ILIKE ?)"; $like = '%' . $q . '%'; $params[] = $like; $params[] = $like; }
+if ($q !== '') { $sql .= " AND (LOWER(f.full_name) LIKE LOWER(?) OR LOWER(f.farmer_code) LIKE LOWER(?))"; $like = '%' . $q . '%'; $params[] = $like; $params[] = $like; }
 $sql .= " GROUP BY f.id, f.farmer_code, f.full_name, f.phone, f.village HAVING (COALESCE(SUM(CASE WHEN mc.quality_status='accepted' THEN mc.total_amount ELSE 0 END),0) - COALESCE((SELECT SUM(p.amount_paid) FROM payments p WHERE p.farmer_id = f.id),0)) > 0.009 ORDER BY (total_payable - total_paid) DESC, f.full_name ASC";
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
@@ -99,4 +99,5 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
+
 

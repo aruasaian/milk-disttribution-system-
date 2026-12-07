@@ -51,8 +51,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $total = round($qty * $price, 2);
         $pdo->beginTransaction();
         try {
-            $stmt = $pdo->prepare("INSERT INTO milk_collections (farmer_id, collection_date, collection_time, quantity_litres, price_per_litre, total_amount, quality_status, remarks, recorded_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id");
-            $stmt->execute([
+            $sql = "INSERT INTO milk_collections (farmer_id, collection_date, collection_time, quantity_litres, price_per_litre, total_amount, quality_status, remarks, recorded_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $params = [
                 $farmerId,
                 $values['collection_date'],
                 $values['collection_time'],
@@ -62,8 +62,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $values['quality_status'],
                 $values['remarks'] !== '' ? $values['remarks'] : null,
                 current_user()['id'],
-            ]);
-            $collectionId = (int)$stmt->fetchColumn();
+            ];
+            if (function_exists('db_is_pgsql') && db_is_pgsql()) {
+                $stmt = $pdo->prepare($sql . ' RETURNING id');
+                $stmt->execute($params);
+                $collectionId = (int)$stmt->fetchColumn();
+            } else {
+                $stmt = $pdo->prepare($sql);
+                $stmt->execute($params);
+                $collectionId = (int)$pdo->lastInsertId();
+            }
 
             // Create matching quality record
             $qStmt = $pdo->prepare("INSERT INTO milk_quality (collection_id, farmer_id, status, remarks, rejection_reason, inspection_date, inspected_by) VALUES (?, ?, ?, ?, ?, ?, ?)");
@@ -181,4 +189,6 @@ document.addEventListener('DOMContentLoaded', function(){
 });
 </script>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
+
+
 
