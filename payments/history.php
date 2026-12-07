@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $pageTitle = 'Payment History';
 $activePage = 'payments';
 require_once __DIR__ . '/../includes/auth.php';
@@ -15,7 +15,7 @@ $date_to = trim($_GET['date_to'] ?? '');
 
 $where = [];
 $params = [];
-if ($q !== '') { $where[] = "(f.full_name LIKE ? OR f.farmer_code LIKE ? OR p.transaction_reference LIKE ?)"; $like = '%' . $q . '%'; array_push($params, $like, $like, $like); }
+if ($q !== '') { $where[] = "(f.full_name ILIKE ? OR f.farmer_code ILIKE ? OR p.transaction_reference ILIKE ?)"; $like = '%' . $q . '%'; array_push($params, $like, $like, $like); }
 if ($farmer_id > 0) { $where[] = "p.farmer_id = ?"; $params[] = $farmer_id; }
 if (in_array($status, ['paid', 'partial', 'pending'], true)) { $where[] = "p.payment_status = ?"; $params[] = $status; }
 if (in_array($method, ['Cash', 'M-Pesa', 'Bank Transfer'], true)) { $where[] = "p.payment_method = ?"; $params[] = $method; }
@@ -150,3 +150,4 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
+

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $pageTitle = 'Register Farmer';
 $activePage = 'farmers';
 require_once __DIR__ . '/../includes/auth.php';
@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($errors)) {
-        $stmt = $pdo->prepare('INSERT INTO farmers (farmer_code, full_name, national_id, phone, gender, location, village, date_registered, status, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+        $stmt = $pdo->prepare('INSERT INTO farmers (farmer_code, full_name, national_id, phone, gender, location, village, date_registered, status, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id');
         $stmt->execute([
             $values['farmer_code'],
             $values['full_name'],
@@ -57,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $values['status'],
             current_user()['id'],
         ]);
-        $newId = (int)$pdo->lastInsertId();
+        $newId = (int)$stmt->fetchColumn();
         log_activity($pdo, current_user()['id'], 'Created farmer', 'Farmers', 'Created farmer #' . $newId . ' (' . $values['farmer_code'] . ')');
         set_flash('success', 'Farmer registered successfully.');
         redirect($base . '/farmers/index.php');
@@ -146,3 +146,4 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
+

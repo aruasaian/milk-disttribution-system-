@@ -1,4 +1,4 @@
-services:
+﻿services:
   web:
     build: .
     container_name: milk_management_web
@@ -8,30 +8,33 @@ services:
       - ./:/var/www/html/milk_management
     environment:
       DB_HOST: db
+      DB_PORT: 5432
       DB_NAME: milk_management_db
       DB_USER: milk_user
       DB_PASS: milk_pass
+      DB_SSLMODE: disable
     depends_on:
       db:
         condition: service_healthy
 
   db:
-    image: mysql:8.0
+    image: postgres:16-alpine
     container_name: milk_management_db
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: milk_management_db
-      MYSQL_USER: milk_user
-      MYSQL_PASSWORD: milk_pass
-      MYSQL_ROOT_PASSWORD: rootpass
+      POSTGRES_DB: milk_management_db
+      POSTGRES_USER: milk_user
+      POSTGRES_PASSWORD: milk_pass
+    ports:
+      - "5432:5432"
     volumes:
-      - db_data:/var/lib/mysql
+      - pg_data:/var/lib/postgresql/data
       - ./database/milk_management_db.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpass"]
+      test: ["CMD-SHELL", "pg_isready -U milk_user -d milk_management_db"]
       interval: 5s
       timeout: 5s
       retries: 20
 
 volumes:
-  db_data:
+  pg_data:

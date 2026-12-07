@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $pageTitle = 'Add User';
 $activePage = 'users';
 require_once __DIR__ . '/../includes/auth.php';
@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($errors)) {
         $hash = password_hash($password, PASSWORD_DEFAULT);
-        $stmt = $pdo->prepare('INSERT INTO users (username, email, password_hash, full_name, role, phone, status) VALUES (?, ?, ?, ?, ?, ?, ?)');
+        $stmt = $pdo->prepare('INSERT INTO users (username, email, password_hash, full_name, role, phone, status) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id');
         $stmt->execute([
             $values['username'],
             $values['email'],
@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $values['phone'] !== '' ? $values['phone'] : null,
             $values['status'],
         ]);
-        $newId = (int)$pdo->lastInsertId();
+        $newId = (int)$stmt->fetchColumn();
         log_activity($pdo, current_user()['id'], 'Created user', 'Users', 'Created user #' . $newId . ' (' . $values['username'] . ', ' . $values['role'] . ')');
         set_flash('success', 'User created successfully.');
         redirect($base . '/users/index.php');
@@ -129,3 +129,4 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
+

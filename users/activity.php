@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $pageTitle = 'User Activity Log';
 $activePage = 'users';
 require_once __DIR__ . '/../includes/auth.php';
@@ -14,7 +14,7 @@ $date_to = trim($_GET['date_to'] ?? '');
 
 $where = [];
 $params = [];
-if ($q !== '') { $where[] = "(al.action LIKE ? OR al.details LIKE ? OR u.full_name LIKE ? OR u.username LIKE ?)"; $like = '%' . $q . '%'; array_push($params, $like, $like, $like, $like); }
+if ($q !== '') { $where[] = "(al.action ILIKE ? OR al.details ILIKE ? OR u.full_name ILIKE ? OR u.username ILIKE ?)"; $like = '%' . $q . '%'; array_push($params, $like, $like, $like, $like); }
 if ($user_id > 0) { $where[] = "al.user_id = ?"; $params[] = $user_id; }
 if ($module !== '') { $where[] = "al.module = ?"; $params[] = $module; }
 if ($date_from !== '') { $where[] = "DATE(al.created_at) >= ?"; $params[] = $date_from; }
@@ -127,3 +127,4 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
+

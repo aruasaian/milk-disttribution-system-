@@ -1,22 +1,39 @@
 <?php
 /**
  * Database configuration for Milk Collection Management System
- * Primary database: MySQL (milk_management_db)
+ * Primary database: PostgreSQL (Supabase-compatible)
  */
 
-$dbUrl = getenv('DATABASE_URL') ?: getenv('MYSQL_URL') ?: getenv('MYSQL_PRIVATE_URL') ?: '';
+$dbUrl = getenv('DATABASE_URL') ?: getenv('POSTGRES_URL') ?: getenv('SUPABASE_DB_URL') ?: '';
 $dbUrlParts = $dbUrl ? (parse_url($dbUrl) ?: []) : [];
 $dbUrlPath = isset($dbUrlParts['path']) ? ltrim((string)$dbUrlParts['path'], '/') : '';
 
-define('DB_HOST', getenv('DB_HOST') ?: getenv('MYSQLHOST') ?: getenv('MYSQL_HOST') ?: ($dbUrlParts['host'] ?? 'localhost'));
-define('DB_PORT', getenv('DB_PORT') ?: getenv('MYSQLPORT') ?: getenv('MYSQL_PORT') ?: (isset($dbUrlParts['port']) ? (string)$dbUrlParts['port'] : '3306'));
-define('DB_NAME', getenv('DB_NAME') ?: getenv('MYSQLDATABASE') ?: getenv('MYSQL_DATABASE') ?: ($dbUrlPath !== '' ? $dbUrlPath : 'milk_management_db'));
-define('DB_USER', getenv('DB_USER') ?: getenv('MYSQLUSER') ?: getenv('MYSQL_USER') ?: (isset($dbUrlParts['user']) ? urldecode((string)$dbUrlParts['user']) : 'root'));
-$dbPassEnv = getenv('DB_PASS');
-$mysqlPassEnv = getenv('MYSQLPASSWORD');
-if ($mysqlPassEnv === false) $mysqlPassEnv = getenv('MYSQL_PASSWORD');
-define('DB_PASS', $dbPassEnv !== false ? $dbPassEnv : ($mysqlPassEnv !== false ? $mysqlPassEnv : (isset($dbUrlParts['pass']) ? urldecode((string)$dbUrlParts['pass']) : '')));
-define('DB_CHARSET', 'utf8mb4');
+$host = getenv('DB_HOST') ?: getenv('PGHOST') ?: getenv('POSTGRES_HOST') ?: getenv('SUPABASE_DB_HOST') ?: ($dbUrlParts['host'] ?? 'localhost');
+$port = getenv('DB_PORT') ?: getenv('PGPORT') ?: getenv('POSTGRES_PORT') ?: (isset($dbUrlParts['port']) ? (string)$dbUrlParts['port'] : '5432');
+$name = getenv('DB_NAME') ?: getenv('PGDATABASE') ?: getenv('POSTGRES_DB') ?: getenv('SUPABASE_DB_NAME') ?: ($dbUrlPath !== '' ? $dbUrlPath : 'milk_management_db');
+$user = getenv('DB_USER') ?: getenv('PGUSER') ?: getenv('POSTGRES_USER') ?: getenv('SUPABASE_DB_USER') ?: (isset($dbUrlParts['user']) ? urldecode((string)$dbUrlParts['user']) : 'postgres');
+$passEnv = getenv('DB_PASS');
+if ($passEnv === false) $passEnv = getenv('PGPASSWORD');
+if ($passEnv === false) $passEnv = getenv('POSTGRES_PASSWORD');
+if ($passEnv === false) $passEnv = getenv('SUPABASE_DB_PASSWORD');
+$pass = $passEnv !== false ? $passEnv : (isset($dbUrlParts['pass']) ? urldecode((string)$dbUrlParts['pass']) : '');
+
+// SSL mode: set DB_SSLMODE/PGSSLMODE explicitly when needed.
+// Default to 'require' for Supabase hosts; prefer non-SSL for localhost/local docker.
+$sslmode = getenv('DB_SSLMODE') ?: getenv('PGSSLMODE') ?: '';
+if ($sslmode === '' && (str_contains($host, 'supabase.co') || str_contains($host, 'pooler.supabase.com'))) {
+    $sslmode = 'require';
+}
+if ($sslmode === '' && ($host === 'localhost' || $host === '127.0.0.1' || $host === 'db')) {
+    $sslmode = 'disable';
+}
+
+define('DB_HOST', $host);
+define('DB_PORT', (string)$port);
+define('DB_NAME', $name);
+define('DB_USER', $user);
+define('DB_PASS', $pass);
+define('DB_SSLMODE', $sslmode);
 
 date_default_timezone_set('Africa/Nairobi');
 
@@ -42,18 +59,23 @@ $options = [
 ];
 
 try {
-    $dsn = 'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=' . DB_CHARSET;
+    $dsn = 'pgsql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME;
+    if (DB_SSLMODE !== '') {
+        $dsn .= ';sslmode=' . DB_SSLMODE;
+    }
     $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
+    // Ensure timestamps behave consistently.
+    $pdo->exec("SET TIME ZONE 'Africa/Nairobi'");
 } catch (PDOException $e) {
     error_log('Database connection failed: ' . $e->getMessage());
     http_response_code(500);
     die('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Database Error</title>
     <style>body{font-family:Arial,sans-serif;background:#F4F7F4;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;}
-    .box{background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.08);max-width:520px;text-align:center;border-top:5px solid #176B3A;}
+    .box{background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.08);max-width:560px;text-align:center;border-top:5px solid #176B3A;}
     h2{color:#176B3A;margin-top:0;}p{color:#333;line-height:1.6;}code{background:#E5F3E9;padding:2px 6px;border-radius:4px;}</style></head>
     <body><div class="box"><h2>Database Connection Failed</h2>
-    <p>Could not connect to <code>' . htmlspecialchars(DB_NAME) . '</code>.</p>
-    <p style="font-size:13px;color:#666;">Check your database settings. For XAMPP, start MySQL and import <code>database/milk_management_db.sql</code>. For Vercel/Docker, set <code>DB_HOST</code>, <code>DB_NAME</code>, <code>DB_USER</code>, <code>DB_PASS</code> environment variables to a hosted MySQL database.</p></div></body></html>');
+    <p>Could not connect to PostgreSQL database <code>' . htmlspecialchars(DB_NAME) . '</code> on <code>' . htmlspecialchars(DB_HOST) . '</code>.</p>
+    <p style="font-size:13px;color:#666;">Set <code>DB_HOST</code>, <code>DB_PORT</code>, <code>DB_NAME</code>, <code>DB_USER</code>, <code>DB_PASS</code> (or <code>DATABASE_URL</code>) and import <code>database/milk_management_db.sql</code> into PostgreSQL/Supabase.</p></div></body></html>');
 }
 
 /**

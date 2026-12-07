@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $pageTitle = 'Payments';
 $activePage = 'payments';
 require_once __DIR__ . '/../includes/auth.php';
@@ -24,7 +24,7 @@ $balanceSql = "SELECT f.id, f.farmer_code, f.full_name, f.phone,
     LEFT JOIN milk_collections mc ON mc.farmer_id = f.id
     WHERE f.status = 'active'";
 $bParams = [];
-if ($q !== '') { $balanceSql .= " AND (f.full_name LIKE ? OR f.farmer_code LIKE ?)"; $like = '%' . $q . '%'; $bParams[] = $like; $bParams[] = $like; }
+if ($q !== '') { $balanceSql .= " AND (f.full_name ILIKE ? OR f.farmer_code ILIKE ?)"; $like = '%' . $q . '%'; $bParams[] = $like; $bParams[] = $like; }
 if ($farmer_id > 0) { $balanceSql .= " AND f.id = ?"; $bParams[] = $farmer_id; }
 $balanceSql .= " GROUP BY f.id, f.farmer_code, f.full_name, f.phone ORDER BY f.full_name ASC";
 $bstmt = $pdo->prepare($balanceSql);
@@ -34,7 +34,7 @@ $balances = $bstmt->fetchAll();
 // Recent payments
 $payWhere = [];
 $payParams = [];
-if ($q !== '') { $payWhere[] = "(f.full_name LIKE ? OR f.farmer_code LIKE ?)"; $like = '%' . $q . '%'; $payParams[] = $like; $payParams[] = $like; }
+if ($q !== '') { $payWhere[] = "(f.full_name ILIKE ? OR f.farmer_code ILIKE ?)"; $like = '%' . $q . '%'; $payParams[] = $like; $payParams[] = $like; }
 if ($farmer_id > 0) { $payWhere[] = "p.farmer_id = ?"; $payParams[] = $farmer_id; }
 if (in_array($status, ['paid','partial','pending'], true)) { $payWhere[] = "p.payment_status = ?"; $payParams[] = $status; }
 if ($date_from !== '') { $payWhere[] = "p.payment_date >= ?"; $payParams[] = $date_from; }
@@ -216,3 +216,4 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
+

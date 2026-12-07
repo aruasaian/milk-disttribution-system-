@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $pageTitle = 'Milk Collections';
 $activePage = 'collections';
 require_once __DIR__ . '/../includes/auth.php';
@@ -19,7 +19,7 @@ $date_to = trim($_GET['date_to'] ?? '');
 $where = [];
 $params = [];
 if ($q !== '') {
-    $where[] = "(f.full_name LIKE ? OR f.farmer_code LIKE ?)";
+    $where[] = "(f.full_name ILIKE ? OR f.farmer_code ILIKE ?)";
     $like = '%' . $q . '%';
     $params[] = $like; $params[] = $like;
 }
@@ -166,3 +166,4 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
+

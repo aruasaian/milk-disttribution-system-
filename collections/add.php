@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $pageTitle = 'Record Milk Collection';
 $activePage = 'collections';
 require_once __DIR__ . '/../includes/auth.php';
@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $total = round($qty * $price, 2);
         $pdo->beginTransaction();
         try {
-            $stmt = $pdo->prepare("INSERT INTO milk_collections (farmer_id, collection_date, collection_time, quantity_litres, price_per_litre, total_amount, quality_status, remarks, recorded_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            $stmt = $pdo->prepare("INSERT INTO milk_collections (farmer_id, collection_date, collection_time, quantity_litres, price_per_litre, total_amount, quality_status, remarks, recorded_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id");
             $stmt->execute([
                 $farmerId,
                 $values['collection_date'],
@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $values['remarks'] !== '' ? $values['remarks'] : null,
                 current_user()['id'],
             ]);
-            $collectionId = (int)$pdo->lastInsertId();
+            $collectionId = (int)$stmt->fetchColumn();
 
             // Create matching quality record
             $qStmt = $pdo->prepare("INSERT INTO milk_quality (collection_id, farmer_id, status, remarks, rejection_reason, inspection_date, inspected_by) VALUES (?, ?, ?, ?, ?, ?, ?)");
@@ -145,7 +145,7 @@ include __DIR__ . '/../includes/header.php';
                     <div class="col-md-4">
                         <label class="form-label">Total Amount (<?php echo e($currency); ?>)</label>
                         <input type="number" step="0.01" name="total_amount_display" id="total_amount" class="form-control" value="" readonly>
-                        <div class="form-text">Calculated automatically (Quantity × Price).</div>
+                        <div class="form-text">Calculated automatically (Quantity Ã— Price).</div>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">Milk Quality Status</label>
@@ -181,3 +181,4 @@ document.addEventListener('DOMContentLoaded', function(){
 });
 </script>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
+

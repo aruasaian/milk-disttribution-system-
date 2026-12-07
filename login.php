@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once __DIR__ . '/includes/auth.php';
 
 if (is_logged_in()) {
@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['role'] = $user['role'];
             $_SESSION['email'] = $user['email'];
 
-            $upd = $pdo->prepare('UPDATE users SET last_login = NOW() WHERE id = ?');
+            $upd = $pdo->prepare('UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE id = ?');
             $upd->execute([$user['id']]);
 
             log_activity($pdo, (int)$user['id'], 'Login', 'Authentication', 'User logged in successfully.');
@@ -86,7 +86,7 @@ $flash = get_flash();
             </div>
             <div class="login-feature">
                 <div class="login-feature-icon"><i class="fa-solid fa-database"></i></div>
-                <span>Reliable MySQL data storage with accurate records</span>
+                <span>Reliable PostgreSQL/Supabase data storage with accurate records</span>
             </div>
         </div>
         <div class="login-form-panel">
@@ -146,3 +146,4 @@ $flash = get_flash();
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
+

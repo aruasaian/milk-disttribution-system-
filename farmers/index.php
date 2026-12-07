@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $pageTitle = 'Farmers';
 $activePage = 'farmers';
 require_once __DIR__ . '/../includes/auth.php';
@@ -15,7 +15,7 @@ $status = trim($_GET['status'] ?? '');
 $where = [];
 $params = [];
 if ($q !== '') {
-    $where[] = "(farmer_code LIKE ? OR full_name LIKE ? OR phone LIKE ? OR national_id LIKE ? OR village LIKE ?)";
+    $where[] = "(farmer_code ILIKE ? OR full_name ILIKE ? OR phone ILIKE ? OR national_id ILIKE ? OR village ILIKE ?)";
     $like = '%' . $q . '%';
     array_push($params, $like, $like, $like, $like, $like);
 }
@@ -132,3 +132,4 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
+

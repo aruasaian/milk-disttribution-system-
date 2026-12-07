@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $pageTitle = 'Record Payment';
 $activePage = 'payments';
 require_once __DIR__ . '/../includes/auth.php';
@@ -96,7 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         elseif (($alreadyPaid + $amountPaid) > 0) $status = 'partial';
 
         $stmt = $pdo->prepare("INSERT INTO payments (farmer_id, total_milk_litres, amount_payable, amount_paid, outstanding_balance, payment_date, payment_method, transaction_reference, payment_status, notes, recorded_by)
-                               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id");
         $stmt->execute([
             $farmerId,
             $summary['litres'],
@@ -110,7 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $values['notes'] !== '' ? $values['notes'] : null,
             current_user()['id'],
         ]);
-        $pid = (int)$pdo->lastInsertId();
+        $pid = (int)$stmt->fetchColumn();
         log_activity($pdo, current_user()['id'], 'Recorded payment', 'Payments', 'Payment #' . $pid . ' for farmer #' . $farmerId . ' amount ' . number_format($amountPaid, 2));
         set_flash('success', 'Payment recorded successfully.');
         redirect($base . '/payments/index.php?farmer_id=' . $farmerId);
@@ -250,3 +250,4 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
+
